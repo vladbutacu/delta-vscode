@@ -1,0 +1,35 @@
+name: Verify extension
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: vladbutacu/delta
+          ref: 279464466e4c6500027e8ca82798929940180f6a
+          path: .delta-source
+          persist-credentials: false
+      - name: Build the reference CLI
+        working-directory: .delta-source
+        run: |
+          rustup toolchain install --no-self-update
+          cargo build --manifest-path tooling/cli/Cargo.toml --locked
+          echo "DELTA_CLI=$PWD/tooling/cli/target/debug/delta" >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delta-vscode
+          path: '*.vsix'
+          if-no-files-found: error

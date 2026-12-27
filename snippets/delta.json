@@ -1,0 +1,22 @@
+{
+  "Delta program": {
+    "prefix": "dmain",
+    "body": ["module ${1:Main}", "", "pub fn main() -> Text {", "  \"${2:Hello, Delta!}\"", "}", "$0"],
+    "description": "Create a runnable Delta module"
+  },
+  "Function": {
+    "prefix": "dfn",
+    "body": ["pub fn ${1:identity}(${2:value}: ${3:U32}) -> ${4:$3} {", "  ${5:$2}", "}", "$0"],
+    "description": "Declare a public typed function"
+  },
+  "Record": {
+    "prefix": "drecord",
+    "body": ["record ${1:Item} { ${2:quantity}: ${3:U32} }$0"],
+    "description": "Declare a record"
+  },
+  "Handle a Result": {
+    "prefix": "dmatch",
+    "body": ["match ${1:decision} {", "  Ok(${2:value}) => ${3:$2},", "  Err(${4:reason}) => ${5:0},", "}$0"],
+    "description": "Handle both outcomes of a Result"
+  }
+}

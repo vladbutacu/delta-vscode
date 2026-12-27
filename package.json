@@ -1,0 +1,96 @@
+{
+  "name": "delta-vscode",
+  "displayName": "Delta Language Support",
+  "description": "Highlight Delta source, insert typed snippets and check saved files with the Delta compiler.",
+  "version": "0.1.0",
+  "publisher": "vladbutacu",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vladbutacu/delta-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Syntax highlighting and snippets work. Compiler checks require workspace trust."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "delta",
+        "aliases": [
+          "Delta",
+          "delta"
+        ],
+        "extensions": [
+          ".delta"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "delta",
+        "scopeName": "source.delta",
+        "path": "./syntaxes/delta.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "delta",
+        "path": "./snippets/delta.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "delta.check",
+        "category": "Delta",
+        "title": "Check Current File",
+        "enablement": "editorLangId == delta && isWorkspaceTrusted"
+      }
+    ],
+    "configuration": {
+      "title": "Delta",
+      "properties": {
+        "delta.executablePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the Delta language CLI. Leave empty to resolve delta on PATH."
+        },
+        "delta.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check Delta files on open and save in trusted workspaces."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --no-dependencies --skip-license"
+  },
+  "files": [
+    "extension.js",
+    "lib",
+    "language-configuration.json",
+    "syntaxes",
+    "snippets",
+    "README.md"
+  ],
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}
