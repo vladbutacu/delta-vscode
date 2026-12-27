@@ -33,3 +33,32 @@ jobs:
           name: delta-vscode
           path: '*.vsix'
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: delta-vscode
+      - name: Verify the packaged version and prepare a stable download
+        run: |
+          set -euo pipefail
+          files=(*.vsix)
+          test "${#files[@]}" = 1
+          version=$(unzip -p "${files[0]}" extension/package.json | jq -er '.version')
+          test "v$version" = "$GITHUB_REF_NAME"
+          mv -- "${files[0]}" delta-vscode.vsix
+          sha256sum delta-vscode.vsix > SHA256SUMS
+      - name: Publish the tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" delta-vscode.vsix SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Delta Language Support $GITHUB_REF_NAME" \
+            --notes 'Download delta-vscode.vsix and use Extensions: Install from VSIX… in VS Code 1.90 or later. Highlighting and snippets work immediately. Compiler diagnostics require the Delta CLI in a trusted workspace.'
