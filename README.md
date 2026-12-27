@@ -14,7 +14,7 @@ Try replacing `250ms` with `250`. Delta distinguishes a duration from an integer
 
 ## Install
 
-1. Download the VSIX from a passing [Actions run](https://github.com/vladbutacu/delta-vscode/actions). Extract the artifact ZIP if necessary.
+1. [Download the VSIX](https://github.com/vladbutacu/delta-vscode/releases/latest/download/delta-vscode.vsix).
 2. In VS Code 1.90 or later, open the Command Palette, select **Extensions: Install from VSIX…** and select the file.
 3. For diagnostics, install the [Delta CLI](https://github.com/vladbutacu/delta#try-it) with `delta check --json` support. If your terminal and editor have different paths, or you use Git Delta, set **Delta: Executable Path** in User Settings to the absolute path of the language CLI.
 
@@ -24,7 +24,7 @@ Highlighting, bracket pairing, line comments and snippets work without the CLI a
 
 In trusted workspaces the extension invokes `delta check --json` on opening and saving a file. It never runs the program. A sibling `delta.json` selects a package check so imports and pinned dependencies are verified together. Save pending changes first. Turn off `delta.checkOnSave` to use only **Delta: Check Current File**.
 
-Delta reports the first error. Its current JSON protocol supplies positions in message text. The extension highlights the reported position where possible. If a package diagnostic cannot be mapped to an open module, look at the beginning of the initiating file and read the complete compiler message. Checks require a saved file and a CLI on the machine running the extension host.
+Delta reports the first error. The extension highlights the compiler’s source range in the matching open file. For older compilers, it reads positions from the message where possible. If a package diagnostic cannot be mapped to an open module, look at the beginning of the initiating file and read the complete compiler message. Checks require a saved file and a CLI on the machine running the extension host.
 
 ## Develop
 

@@ -2,7 +2,7 @@
   "name": "delta-vscode",
   "displayName": "Delta Language Support",
   "description": "Highlight Delta source, insert typed snippets and check saved files with the Delta compiler.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "vladbutacu",
   "license": "UNLICENSED",
   "repository": {

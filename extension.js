@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('node:path');
-const {check, position, rangeFor, targetFor} = require('./lib/check');
+const {check, position, rangeFor, spanRange, targetFor} = require('./lib/check');
 
 function activate(context) {
   register(context, require('vscode'), check);
@@ -55,22 +55,24 @@ function register(context, vscode, run) {
       if (jobs.get(target) !== job || doc.isClosed || doc.isDirty) return;
       lastWarning = undefined;
       if (!problem) return notice('Delta check passed.');
-      const site = position(problem.message);
-      let owner = doc;
-      let location = site;
-      if (packaged) {
-        // Map a named declaration only to an open module. A file ordinal
-        // alone is ambiguous without reading the manifest and resolving pins.
-        owner = site?.module && documents.find(item => isDelta(item) &&
-          /^\s*module\s+([\w.]+)/m.exec(item.getText())?.[1] === site.module);
-        if (!owner) {
-          owner = doc;
-          location = null;
+      let owner, coords;
+      if (problem.span) {
+        // Never open paths supplied by a compiler or map a dependency to the caller.
+        owner = documents.find(item => isDelta(item) && item.uri.fsPath === problem.span.path);
+        if (owner) coords = spanRange(owner, problem.span);
+      } else {
+        const site = position(problem.message);
+        owner = packaged ? site?.module && documents.find(item => isDelta(item) &&
+          /^\s*module\s+([\w.]+)/m.exec(item.getText())?.[1] === site.module) : doc;
+        if (owner) {
+          const [line, start, end] = rangeFor(owner, site);
+          coords = [line, start, line, end];
         }
       }
-      const [line, start, end] = rangeFor(owner, location);
+      owner ||= doc;
+      coords ||= [0, 0, 0, 0];
       const diagnostic = new vscode.Diagnostic(
-        new vscode.Range(line, start, line, end), problem.message, vscode.DiagnosticSeverity.Error
+        new vscode.Range(...coords), problem.message, vscode.DiagnosticSeverity.Error
       );
       diagnostic.source = packaged ? 'Delta package' : 'Delta';
       diagnostic.code = problem.code;

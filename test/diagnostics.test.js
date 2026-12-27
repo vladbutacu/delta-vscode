@@ -155,3 +155,25 @@ if (process.env.DELTA_CLI) test('installed Delta checks files and packages witho
   fs.writeFileSync(path.join(dir, 'delta.json'), '{}');
   assert.equal((await run()).code, 'package');
 });
+
+test('structured spans select the exact open file, including UTF-16 and EOF', async t => {
+  const folder = temp(t);
+  const main = source(path.join(folder, 'main.delta'));
+  const dep = source(path.join(folder, 'lib.delta'), '😀 abc\n😀');
+  fs.writeFileSync(path.join(folder, 'delta.json'), '{}');
+  const span = {path: dep.uri.fsPath, start: {line: 1, column: 3}, end: {line: 2, column: 2}};
+  const {manual, problems} = editor(t, [main, dep], async () =>
+    ({code: 'parse', message: 'Main 1:1 old wording', span}));
+  await manual();
+  assert.deepEqual(problems.get(dep.uri)[0].range.coords, [0, 3, 1, 2]);
+  span.start = span.end;
+  await manual();
+  assert.deepEqual(problems.get(dep.uri)[0].range.coords, [1, 2, 1, 2]);
+  span.end = {line: 0, column: 0};
+  await manual();
+  assert.deepEqual(problems.get(dep.uri)[0].range.coords, [0, 0, 0, 0]);
+  span.path = path.join(folder, 'other', 'lib.delta');
+  await manual();
+  assert.equal(problems.has(dep.uri), false);
+  assert.deepEqual(problems.get(main.uri)[0].range.coords, [0, 0, 0, 0]);
+});
